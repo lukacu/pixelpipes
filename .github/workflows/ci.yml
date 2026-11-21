@@ -247,3 +247,36 @@ jobs:
           name: pixelpipes-sdist
           path: build_wheel/dist/*.tar.gz
           if-no-files-found: error
+
+  publish-pypi:
+    name: Publish release artifacts to PyPI
+    needs: [manylinux-wheels, sdist]
+    if: github.event_name == 'release' && github.event.action == 'published'
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Download release artifacts
+        uses: actions/download-artifact@v7
+        with:
+          pattern: pixelpipes-manylinux2014-x86_64-cp*
+          path: dist
+          merge-multiple: true
+
+      - name: Download source distribution
+        uses: actions/download-artifact@v7
+        with:
+          name: pixelpipes-sdist
+          path: dist
+
+      - name: Verify release artifacts
+        run: |
+          test -n "$(find dist -maxdepth 1 -type f -name '*.whl' -print -quit)"
+          test -n "$(find dist -maxdepth 1 -type f -name '*.tar.gz' -print -quit)"
+          ls -lh dist
+
+      - name: Publish to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: dist/
