@@ -43,9 +43,7 @@ class Table(Macro):
 
 
 class FileList(Operation):
-    """ String list of file patchs. Use this operation to inject file dependencies into the 
-    pipeline.
-    """
+    """Inject a list of file dependencies into the pipeline."""
 
     list = List(String())
 

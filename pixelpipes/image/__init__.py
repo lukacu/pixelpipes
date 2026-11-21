@@ -11,7 +11,7 @@ ColorConversion = LazyLoadEnum("color")
 from pixelpipes.graph import Operation, Input, Macro, hidden, EnumerationInput
 
 from ..list import GetElement
-from .. import types, DataType
+from .. import types
 
 @hidden
 class _GetImageProperties(Operation):

@@ -1,37 +1,49 @@
 
-
-from functools import reduce as _reduce
 from collections.abc import Container
-import typing
+from functools import reduce as _reduce
 import numbers
+import typing
 
-from .graph import Graph, Graph, InferredReference, Macro, Node, NodeException, Operation, Reference, ValidationException, Constant, Copy, Debug, Output
+from attributee import Number, String
+
 from . import types
-from .numbers import Constant
-from .graph import RandomSeed, SampleIndex, Node, Operation
+from .graph import (
+    Constant,
+    Copy,
+    Debug,
+    Graph,
+    InferredReference,
+    Macro,
+    Node,
+    NodeException,
+    Operation,
+    Output,
+    RandomSeed,
+    Reference,
+    SampleIndex,
+    ValidationException,
+)
 from pixelpipes import Pipeline, PipelineOperation
-
-from attributee import String, Number
 
 
 class CompilerException(Exception):
-    pass
+    """Raised when a graph cannot be compiled into a native pipeline."""
 
 
 class Variable(Node):
-    """Variable placeholder that can be overriden later"""
+    """A named placeholder whose value can be supplied during compilation."""
 
     name = String()
     default = Number()
 
 
 def toposort(data):
-    """Dependencies are expressed as a dictionary whose keys are items
-and whose values are a set of dependent items. Output is a list of
-sets in topological order. The first set consists of items with no
-dependences, each subsequent set consists of items that depend upon
-items in the preceeding sets.
-"""
+    """Yield dependency levels in topological order.
+
+    ``data`` maps each item to the set of items it depends on. Each yielded
+    set contains items that can be processed together. A cyclic dependency
+    raises :class:`CompilerException`.
+    """
     # Special case empty input.
     if len(data) == 0:
         return
@@ -59,19 +71,21 @@ items in the preceeding sets.
 
 
 def infer_type(node: typing.Union[Reference, str], graph: Graph = None, type_cache: typing.Mapping[str, types.Data] = None) -> types.Data:
-    """Computes output type for a given node by recursively computing types of its dependencies and
-    calling validate method of a node with the information about their computed output types.
+    """Infer the output type of a node and its dependencies.
+
+    The node's ``evaluate`` method receives the inferred input types. Results
+    are optionally stored in ``type_cache`` to avoid repeated traversal.
 
     Args:
-        node (typing.Union[Reference, typing.Type[Node]]): Reference of the node or raw value
-        graph (Graph): Mapping of all nodes in the graph
-        type_cache (typing.Mapping[str, types.Type], optional): Optional cache for already computed types. Makes repetititve calls much faster. Defaults to None.
+        node (typing.Union[Reference, typing.Type[Node]]): Reference of the node or raw value.
+        graph (Graph): Mapping of all nodes in the graph.
+        type_cache (typing.Mapping[str, types.Type], optional): Cache for already computed types.
 
     Raises:
         ValidationException: Contains information about the error during node validation process.
 
     Returns:
-        types.Type: Computed type for the given node.
+        types.Data: Computed type for the given node.
     """
 
     if graph is None:
@@ -112,42 +126,43 @@ def infer_type(node: typing.Union[Reference, str], graph: Graph = None, type_cac
 
 
 class Compiler(object):
-    """Compiler object contains utilities to validate a graph and compiles it to a pipeline
-     (a sequence of operations, written in native code) that can be executed to obtain output
-     variables.
-    """
+    """Validate a graph and compile it into an executable native pipeline."""
 
     @staticmethod
     def build_graph(graph: typing.Union[Graph, typing.Mapping[str, Node]],
                     variables: typing.Optional[typing.Mapping[str,
                                                               numbers.Number]] = None,
                     output: typing.Optional[str] = None) -> Pipeline:
+        """Compile ``graph`` using a temporary compiler instance."""
         compiler = Compiler()
         return compiler.build(graph, variables, output)
 
     def __init__(self, debug=False, profiling=False):
-        """[summary]
+        """Create a compiler.
 
         Args:
-            debug (bool, optional): Print a lot of debug messages. Defaults to False.
-            profiling (bool, optional): Collect per-operation execution times. Defaults to False.
+            debug (bool, optional): Print compiler diagnostics. Defaults to
+                ``False``.
+            profiling (bool, optional): Collect per-operation execution times.
+                Defaults to ``False``.
         """
         self._debug_enabled = debug
         self._profiling_enabled = profiling
 
     def validate(self, graph: typing.Union[Graph, typing.Mapping[str, Node]]):
-        """Validates graph by interring input and output types for all nodes. An exception will be
-        thrown if dependencies cannot be resolved or if output of a node is not compatible with
-        an input specification of a dependant node.
+        """Validate graph dependencies and output types.
+
+        An exception is raised if dependencies cannot be resolved or if an
+        output is not compatible with a dependent node's input specification.
 
         Args:
-            graph (typing.Mapping or Graph): Graph representation
+            graph (typing.Mapping or Graph): Graph representation.
 
         Raises:
             ValidationException: Different validation errors share this exception type
 
         Returns:
-            dict: resolved types of all nodes
+            dict: Resolved types of all nodes.
         """
 
         if isinstance(graph, Graph):
@@ -186,13 +201,15 @@ class Compiler(object):
               variables: typing.Optional[typing.Mapping[str,
                                                         numbers.Number]] = None,
               output: typing.Optional[typing.Union[Container, typing.Callable]] = None, optimize: bool = None) -> Pipeline:
-        """Compiles the graph and builds a pipeline from it in one function.
+        """Compile a graph and build a :class:`~pixelpipes.Pipeline`.
 
         Args:
-            graph (Graph): _description_
-            variables (typing.Optional[typing.Mapping[str, numbers.Number]], optional): _description_. Defaults to None.
-            output (typing.Optional[typing.Union[Container, typing.Callable]], optional): _description_. Defaults to None.
-            optimize (bool, optional): Optimize conditional operations by inserting jumps into the pipeline and using cache.
+            graph (Graph): Graph representation to compile.
+            variables (typing.Optional[typing.Mapping[str, numbers.Number]], optional): Values for
+                :class:`Variable` nodes, keyed by name.
+            output (typing.Optional[typing.Union[Container, typing.Callable]], optional): Output
+                label, collection of labels, or predicate.
+            optimize (bool, optional): Enable native pipeline optimization.
 
         Returns:
             Pipeline: Pipeline object
@@ -209,16 +226,16 @@ class Compiler(object):
                 variables: typing.Optional[typing.Mapping[str,
                                                           numbers.Number]] = None,
                 output: typing.Optional[typing.Union[Container, typing.Callable]] = None) -> typing.Iterable[PipelineOperation]:
-        """Compile a graph into a pipeline of native operations.
+        """Compile a graph into native pipeline operations.
 
         Args:
-            graph (Graph): Graph representation
+            graph (Graph): Graph representation to compile.
 
         Raises:
             CompilerException: raised if graph is not valid
 
         Returns:
-            engine.Pipeline: resulting pipeline
+            typing.Iterable[PipelineOperation]: Operations in execution order.
         """
 
         if Graph.default() is not None:

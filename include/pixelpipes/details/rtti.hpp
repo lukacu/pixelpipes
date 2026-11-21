@@ -34,7 +34,6 @@
 #include <cstdint>
 #include <type_traits>
 #include <string_view>
-#include <cstdint>
 
 #include <pixelpipes/details/api.hpp>
 
@@ -139,7 +138,7 @@ namespace pixelpipes
         {
             using T = std::remove_const_t<std::remove_reference_t<This>>;
 
-            /// Ensure all passed parents are basses of this type.
+            /// Ensure all passed parents are bases of this type.
 			static_assert((std::is_base_of<Parents, This>::value && ...),
                           "One or more parents are not a base of this type.");
 
@@ -182,7 +181,7 @@ namespace pixelpipes
              * @tparam T The type of the most specialized type in the dependency hierarchy.
              * @param typeId The identifier of the type to cast the object into.
              * @returns Valid pointer to instance of requested type if the object is a
-             * direct descendance of the type identified by the passed type id. Otherwise
+             * direct descendant of the type identified by the passed type id. Otherwise
              * the value returned is a nullptr.
              */
             template <typename T>
@@ -283,7 +282,7 @@ namespace pixelpipes
              * pixelpipes::details::Extends<>.
              * @param typeId The identifier of the type to cast the object into.
              * @returns Valid pointer to instance of requested type if the object is a
-             * direct descendance of the type identified by the passed type id. Otherwise
+             * direct descendant of the type identified by the passed type id. Otherwise
              * the value returned is a nullptr.
              */
             [[nodiscard]] virtual void const *_cast(Type typeId) const noexcept = 0;

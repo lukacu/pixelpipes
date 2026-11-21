@@ -5,10 +5,10 @@ from . import types
 from .graph import Macro, Input, NodeException, SeedInput, Copy, Operation
 
 class Conditional(Operation):
-    """Node that executes conditional selection, output of branch "true" will be selected if
-    the "condition" is not zero, otherwise output of branch "false" will be selected. Note that the inferred type of these 
-    two branches should match as much as possible, otherwise the inferred type of this node will cause problems with
-    dependent nodes.
+    """Select ``true`` when ``condition`` is nonzero, otherwise ``false``.
+
+    The two branches should have compatible inferred types so downstream
+    nodes can consume the result.
     """
 
     true = Input(types.Wildcard(), description="Use this data if condition is true")
@@ -19,8 +19,7 @@ class Conditional(Operation):
         return "condition",
 
 class Toggle(Macro):
-    """Node that executes conditional selection, output of branch "true" will be selected in "p" cases, otherwise output of branch "false" will be selected.
-    """
+    """Randomly select between two branches with probability ``p``."""
 
     true = Input(types.Wildcard(), description="Use this data if condition is true")
     false = Input(types.Wildcard(), description="Use this data if condition is false")
@@ -45,11 +44,10 @@ class Toggle(Macro):
             return Conditional(condition=comparison, true=inputs["true"], false=inputs["false"])
 
 class Switch(Macro):
-    """Random switch between multiple branches, a macro that generates a tree of binary choices based on a random
-    variable. The probability of choosing a defined branch """
+    """Randomly select one of several branches using the supplied weights."""
 
     inputs = List(Input(types.Anything()), description="Two or more input branches")
-    weights = List(Float(val_min=0), description="Corresponing branch weights")
+    weights = List(Float(val_min=0), description="Corresponding branch weights")
     seed = SeedInput()
 
     def _init(self):
@@ -65,11 +63,11 @@ class Switch(Macro):
     def get_inputs(self):
         return [(str(k), types.Anything()) for k, _ in enumerate(self.inputs)] + [("seed", types.Integer())]
 
-    # TODO: sort probabilites to minimize average number of binary comparisons
+    # TODO: sort probabilities to minimize the average number of comparisons
     def expand(self, **inputs):
         """Decomposes switch statement into a series of internal conditional
         nodes that are recognized by the graph compiler. Adds a uniform
-        distribition sampler as a source of the switch.
+        distribution sampler as a source of the switch.
         """
 
         from .numbers import SampleUnform

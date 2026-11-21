@@ -1,10 +1,12 @@
+"""Python interface to the PixelPipes graph compiler and native runtime."""
+
 from __future__ import absolute_import
 
-import os
 import logging
+import os
+from collections import namedtuple
 from types import MappingProxyType
 from typing import Iterable, List, Mapping, Optional, Tuple
-from collections import namedtuple
 
 __version__ = "0.1.1"
 
@@ -15,15 +17,22 @@ modules_path.insert(0, os.path.dirname(__file__))
 os.environ["PIXELPIPES_MODULES_PATH"] = os.pathsep.join(modules_path)
 
 def load_module(name) -> bool:
+    """Load a native PixelPipes module by name.
+
+    Modules are searched relative to the installed package and the paths in
+    ``PIXELPIPES_MODULES_PATH``.
+    """
     from . import pypixelpipes
+
     _logger.debug("Loading module %s" % name)
     return pypixelpipes.load(name)
 
+
 def include_dirs() -> List[str]:
-    """Returns a list of directories with C++ header files for pixelpipes core library. Useful when building pixelpipes modules.
+    """Return include directories for external native modules.
 
     Returns:
-        List[str]: List of directories
+        List[str]: Package directories containing PixelPipes C++ headers.
     """
     include_dir = os.path.join(os.path.dirname(__file__), "include")
     if os.path.isdir(include_dir):
@@ -32,18 +41,18 @@ def include_dirs() -> List[str]:
         return []
 
 def link_dirs() -> List[str]:
-    """Returns a list of directories where a pixelpipe library can be found. Useful when building pixelpipes modules.
+    """Return directories containing the PixelPipes native libraries.
 
     Returns:
-        List[str]: List of directories
+        List[str]: Package directories containing linkable libraries.
     """
     return [os.path.join(os.path.dirname(__file__))]
 
 def list_operations() -> List[str]:
-    """Returns a list of all available operations.
+    """Return the names of all operations registered with the native runtime.
     
     Returns:
-        List[str]: List of operation names.
+        List[str]: Registered operation names.
     """
 
     from . import pypixelpipes
@@ -120,8 +129,7 @@ class _PipelineMetadata(object):
         return self._pipeline.set(key, value)
 
 class Pipeline(object):
-    """Wrapper for the C++ pipeline object, includes additional metadata. This wrapper should be used instead of interacting with the C++ object directly.
-    """
+    """Python wrapper around a compiled native pipeline and its metadata."""
 
     def __init__(self, data: Iterable[PipelineOperation], optimize: bool = None,
                  profiling: bool = False):
@@ -168,13 +176,13 @@ class Pipeline(object):
         return self._pipeline.size()
 
     def run(self, index: int) ->Tuple["np.ndarray"]:
-        """Executes the pipeline for a given index and resturns result
+        """Execute the pipeline for a sample index and return its outputs.
 
         Args:
-            index (int): Index of sample to generate. Starts with 1.
+            index (int): Sample index to generate. Indices normally start at 1.
 
         Returns:
-            Tuple[np.ndarray]: Generated sample, a sequence of NumPy objects.
+            Tuple[np.ndarray]: Generated outputs as NumPy objects.
         """
         from . import pypixelpipes
         try:
@@ -287,6 +295,7 @@ def read_pipeline(filename: str, profiling: bool = False):
     return Pipeline(pipeline)
 
 def visualize_pipeline(pipeline: Pipeline):
+    """Render a compiled pipeline with Graphviz."""
     from . import pypixelpipes
     try:
         from graphviz import Source
@@ -296,6 +305,7 @@ def visualize_pipeline(pipeline: Pipeline):
     graph.view()
 
 def evaluate_operation(name: str, inputs, arguments):
+    """Evaluate one native operation using PixelPipes token wrappers."""
     from . import pypixelpipes, types
 
     def _unwrap(input):

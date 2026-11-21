@@ -51,7 +51,7 @@ outputs into batches.
 Utilities
 ---------
 
-Utilites for more efficient common usecases.
+Utilities for more efficient common use cases.
 
 .. autoapimodule:: pixelpipes.utilities
    :members:

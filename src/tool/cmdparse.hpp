@@ -18,10 +18,10 @@ namespace cli {
 	template <typename T, int numericalBase = 0> class NumericalBase {
 	public:
 
-		/// This constructor required for correct AgrumentCountChecker initialization
+		/// This constructor is required for correct ArgumentCountChecker initialization.
 		NumericalBase() : value(0), base(numericalBase) {}
 
-		/// This constructor required for default value initialization
+		/// This constructor is required for default-value initialization.
 		/// \param val comes from default value
 		NumericalBase(T val) : value(val), base(numericalBase) {}
 

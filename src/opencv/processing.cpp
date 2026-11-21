@@ -300,7 +300,7 @@ namespace pixelpipes
     PIXELPIPES_COMPUTE_OPERATION_AUTO("dropout", dropout, (forward_shape<0>));
 
     /**
-     * @brief Divides image to pacthes and sets patch pixels to zero with probability P.
+     * @brief Divides an image into patches and sets patch pixels to zero with probability P.
      *
      */
     cv::Mat coarse_dropout(const cv::Mat &image, float dropout_p, float dropout_size, int seed) noexcept(false)
@@ -400,7 +400,7 @@ namespace pixelpipes
     PIXELPIPES_COMPUTE_OPERATION_AUTO("coarse_dropout", coarse_dropout, forward_shape<0>);
 
     /**
-     * @brief Cuts region form an image defined by the bounding box.
+     * @brief Cuts a region from an image using the bounding box.
      *
      */
     cv::Mat cut(const cv::Mat &image, const Rectangle &region)

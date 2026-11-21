@@ -930,7 +930,8 @@ namespace pixelpipes
     xt::xarray_adaptor<xt::xbuffer_adaptor<T *, xt::no_ownership>, xt::layout_type::dynamic, std::vector<size_t>>
     wrap_xtensor(const TensorReference &tr)
     {
-        // TODO: deterine if tensor is contiguous, change adapt call in this case
+        // TODO: Determine whether the tensor is contiguous and change the
+        // adapt call in that case.
         auto ts = tr->shape();
 
         std::vector<size_t> _shape(ts.rank());

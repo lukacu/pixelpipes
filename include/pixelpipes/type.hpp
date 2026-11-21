@@ -268,7 +268,7 @@ namespace pixelpipes
         return result;
     }
 
-    // TODO: Add support for larger ranks, make it so that anything above MAX is a dynamicly allocated array
+    // TODO: Add support for larger ranks, making ranks above MAX dynamically allocated.
     #define SHAPE_RANK_MAX 6
 
     class PIXELPIPES_API Shape

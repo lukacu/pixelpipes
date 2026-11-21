@@ -66,7 +66,7 @@ class Resource(Data):
         if len(fields) > 0:
             for x in fields.values():
                 if not isinstance(x, ResourceField):
-                    raise TypeException("Must be a resouce field: {}".format(x))
+                    raise TypeException("Must be a resource field: {}".format(x))
         self._fields = fields
 
     def castable(self, typ: "Data") -> bool:

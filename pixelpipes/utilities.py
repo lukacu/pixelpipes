@@ -1,7 +1,7 @@
 import os
-import typing
-import pickle
 import contextlib
+import pickle
+import typing
 
 import numpy as np
 
@@ -157,13 +157,14 @@ class PersistentDict:
         return os.path.isfile(filename)
 
 def find_nodes(module=None):
-    """Find all nodes in a given module. Returns a list of classes
+    """Find public node classes exposed by a module.
 
     Args:
-        module (_type_, optional): _description_. Defaults to None.
+        module: Module to inspect. Defaults to the top-level ``pixelpipes``
+            package.
 
     Returns:
-        _type_: _description_
+        list: Visible subclasses of :class:`pixelpipes.graph.Node`.
     """
 
     from pixelpipes.graph import Node
@@ -205,6 +206,7 @@ def _generate_outputs(out):
         raise NodeException("Output not a node") 
 
 def graph(constructor):
+    """Decorate a graph factory and return its uncompiled graph."""
 
     from pixelpipes.graph import Graph
     
@@ -216,7 +218,13 @@ def graph(constructor):
     return wrapper
 
 def pipeline(variables=None, debug=False, profiling=False):
-    
+    """Decorate a graph factory and compile each resulting graph.
+
+    Args:
+        variables: Values for compiler variables, keyed by name.
+        debug: Print compiler diagnostics.
+        profiling: Collect per-operation execution timings.
+    """
     from pixelpipes.compiler import Compiler
     from pixelpipes.graph import Graph
 
@@ -231,6 +239,7 @@ def pipeline(variables=None, debug=False, profiling=False):
     return inner
 
 def collage(pipeline: Pipeline, index: int, rows: int, columns: int, offset: typing.Optional[int] = 0) -> np.ndarray:
+    """Render selected pipeline output samples into a tiled image collage."""
     outputs = pipeline.outputs
 
     assert rows > 0 and columns > 0

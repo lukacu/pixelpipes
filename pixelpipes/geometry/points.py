@@ -12,8 +12,7 @@ PointsBroadcastType = types.Union(types.Float(), Point(), Points())
 PointBroadcastType = types.Union(types.Float(), Point())
 
 class PointsBounds(Operation):
-    """Computes an axis aligned bounging box on a set of points
-    """
+    """Compute an axis-aligned bounding box for a set of points."""
 
     points = Input(Points(), description="List of points")
 

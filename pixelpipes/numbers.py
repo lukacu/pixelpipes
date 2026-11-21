@@ -8,7 +8,7 @@ from .graph import Macro, Operation, Node, Input, SeedInput, NodeOperation, Cons
 class SampleUnform(Operation):
     """Samples random value between min and max value."""
 
-    min = Input(types.Float(), description="Minimun value")
+    min = Input(types.Float(), description="Minimum value")
     max = Input(types.Float(), description="Maximum value")
     seed = SeedInput()
 
@@ -16,8 +16,7 @@ class SampleUnform(Operation):
         return "sample_uniform",
 
 class SampleNormal(Operation):
-    """Samples values between from normal distribution.
-    """
+    """Sample values from a normal distribution."""
 
     mean = Input(types.Float(), default=0, description="Mean value of normal distribution")
     sigma = Input(types.Float(), default=1, description="Standard deviation")
