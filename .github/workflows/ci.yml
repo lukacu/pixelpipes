@@ -20,7 +20,7 @@ jobs:
       # Serialize cache misses so later Python versions can reuse native builds.
       max-parallel: 1
       matrix:
-        python-version: ["3.9", "3.10", "3.11", "3.12"]
+        python-version: ["3.9", "3.10", "3.11", "3.12", "3.13"]
     env:
       PIXELPIPES_DEPENDENCY_ROOT: ${{ github.workspace }}/build/test-dependencies
       BUILD_ROOT: ${{ github.workspace }}/build/test-python-${{ matrix.python-version }}
@@ -186,6 +186,7 @@ jobs:
           - cp310-cp310
           - cp311-cp311
           - cp312-cp312
+          - cp313-cp313
     runs-on: ubuntu-22.04
     env:
       MANYLINUX_IMAGE: quay.io/pypa/manylinux2014_x86_64
@@ -234,7 +235,7 @@ jobs:
 
       - uses: actions/setup-python@v7
         with:
-          python-version: "3.12"
+          python-version: "3.13"
 
       - name: Build sdist
         run: |

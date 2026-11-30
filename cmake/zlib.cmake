@@ -1,10 +1,21 @@
 
 if(NOT PIXELPIPES_FETCH_DEPENDENCIES)
     set(PIXELPIPES_ZLIBNG_ROOT "" CACHE PATH "Prefix containing a provisioned zlib-ng build")
+    if(NOT PIXELPIPES_ZLIBNG_ROOT)
+        set(PIXELPIPES_ZLIBNG_ROOT "${CMAKE_EXTERNALS_DIR}zlib")
+    endif()
     find_path(ZLIBNG_INCLUDE_DIR NAMES zlib-ng.h
         HINTS "${PIXELPIPES_ZLIBNG_ROOT}/include")
-    find_library(ZLIBNG_LIBRARY NAMES z-ng zlibstatic-ng
-        HINTS "${PIXELPIPES_ZLIBNG_ROOT}/lib" "${PIXELPIPES_ZLIBNG_ROOT}/lib64")
+    # The wheel must not depend on the provisioned zlib-ng shared object.
+    # Prefer the static archive even when both variants are installed.
+    if(NOT ZLIBNG_LIBRARY OR ZLIBNG_LIBRARY MATCHES "\\.(so|dylib|dll)(\\.|$)")
+        unset(ZLIBNG_LIBRARY CACHE)
+        set(_PIXELPIPES_FIND_LIBRARY_SUFFIXES "${CMAKE_FIND_LIBRARY_SUFFIXES}")
+        set(CMAKE_FIND_LIBRARY_SUFFIXES "${CMAKE_STATIC_LIBRARY_SUFFIX}")
+        find_library(ZLIBNG_LIBRARY NAMES z-ng zlibstatic-ng
+            HINTS "${PIXELPIPES_ZLIBNG_ROOT}/lib" "${PIXELPIPES_ZLIBNG_ROOT}/lib64")
+        set(CMAKE_FIND_LIBRARY_SUFFIXES "${_PIXELPIPES_FIND_LIBRARY_SUFFIXES}")
+    endif()
     if(NOT ZLIBNG_INCLUDE_DIR OR NOT ZLIBNG_LIBRARY)
         message(FATAL_ERROR "No-network mode requires zlib-ng headers and library (set PIXELPIPES_ZLIBNG_ROOT or ZLIBNG_INCLUDE_DIR/ZLIBNG_LIBRARY)")
     endif()

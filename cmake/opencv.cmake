@@ -18,6 +18,10 @@ SET(OPENCV_STATIC_FLAGS
   -DENABLE_PIC=ON
   -DBUILD_WITH_STATIC_CRT=OFF
   -DBUILD_SHARED_LIBS=OFF
+  # OpenCV marks bundled third-party static targets EXCLUDE_FROM_ALL. That
+  # leaves their imported targets in OpenCVModules.cmake without installing
+  # the corresponding archives, so build them as part of the external project.
+  -DOPENCV_3RDPARTY_EXCLUDE_FROM_ALL=
   -DBUILD_ZLIB=ON
   -DBUILD_PNG=ON
   -DWITH_JPEG=ON
@@ -67,8 +71,32 @@ SET(OPENCV_INCLUDE_DIRS "${CMAKE_EXTERNALS_DIR}opencv/include/")
 SET(_SUFFIX ${CMAKE_STATIC_LIBRARY_SUFFIX})
 SET(_PREFIX ${CMAKE_STATIC_LIBRARY_PREFIX})
 
+set(_OPENCV_REQUIRED_STATIC_LIBRARIES
+  zlib
+  ittnotify
+  libpng
+  libopenjp2
+  libjpeg-turbo
+  libtiff
+  libprotobuf
+  quirc
+  ade
+  opencv_core
+  opencv_imgproc
+  opencv_imgcodecs
+  opencv_calib3d
+  opencv_features2d
+  opencv_flann
+)
+set(_OPENCV_INSTALL_COMPLETE TRUE)
+foreach(_opencv_library IN LISTS _OPENCV_REQUIRED_STATIC_LIBRARIES)
+  if(NOT EXISTS
+      "${CMAKE_EXTERNALS_DIR}opencv/lib/${_PREFIX}${_opencv_library}${_SUFFIX}")
+    set(_OPENCV_INSTALL_COMPLETE FALSE)
+  endif()
+endforeach()
 
-IF(NOT EXISTS "${CMAKE_EXTERNALS_DIR}opencv/lib/${_PREFIX}opencv_core${_SUFFIX}")
+IF(NOT _OPENCV_INSTALL_COMPLETE)
 ExternalProject_Add(opencv
   PREFIX "${PIXELPIPES_EXTERNAL_PROJECT_ROOT}/opencv"
   GIT_REPOSITORY ${PIXELPIPES_OPENCV_REPOSITORY}

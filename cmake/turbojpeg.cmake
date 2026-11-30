@@ -36,13 +36,16 @@ if(PIXELPIPES_FETCH_DEPENDENCIES)
     else()
         add_custom_target(turbojpeg)
     endif()
-elseif(NOT PIXELPIPES_TURBOJPEG_SOURCE_DIR OR
-       NOT EXISTS "${PIXELPIPES_TURBOJPEG_SOURCE_DIR}/CMakeLists.txt")
-    message(FATAL_ERROR
-        "No-network mode requires a libjpeg-turbo source directory via "
-        "PIXELPIPES_TURBOJPEG_SOURCE_DIR. The library is always built "
-        "statically into pixelpipes_opencv.")
-else()
+elseif(EXISTS "${_PIXELPIPES_TURBOJPEG_LIBRARY}" AND
+       EXISTS "${_PIXELPIPES_TURBOJPEG_INCLUDE_DIR}/turbojpeg.h")
+    # The dependency-preparation step already built and installed the static
+    # library. Reuse it in no-network mode instead of requiring its source
+    # checkout to be carried into every wheel build environment.
+    add_custom_target(turbojpeg)
+elseif(PIXELPIPES_TURBOJPEG_SOURCE_DIR AND
+       EXISTS "${PIXELPIPES_TURBOJPEG_SOURCE_DIR}/CMakeLists.txt")
+    # Keep source-tree builds available for offline development environments
+    # that do not have a prepared turbojpeg installation.
     ExternalProject_Add(turbojpeg
         SOURCE_DIR "${PIXELPIPES_TURBOJPEG_SOURCE_DIR}"
         BINARY_DIR "${PIXELPIPES_EXTERNAL_PROJECT_ROOT}/turbojpeg-build"
@@ -51,6 +54,11 @@ else()
         UPDATE_COMMAND ""
         TEST_COMMAND ""
     )
+else()
+    message(FATAL_ERROR
+        "No-network mode requires an installed libjpeg-turbo static "
+        "library and headers, or a source directory via "
+        "PIXELPIPES_TURBOJPEG_SOURCE_DIR.")
 endif()
 
 add_library(pixelpipes_turbojpeg STATIC IMPORTED)

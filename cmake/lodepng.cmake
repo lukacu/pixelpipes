@@ -14,8 +14,10 @@ else()
         ADD_LIBRARY(lodepng STATIC "${PIXELPIPES_LODEPNG_SOURCE_DIR}/lodepng.cpp")
         set(LODEPNG_INCLUDE_DIRS "${PIXELPIPES_LODEPNG_SOURCE_DIR};${PIXELPIPES_LODEPNG_SOURCE_DIR}/include")
     else()
-        find_path(LODEPNG_INCLUDE_DIR NAMES lodepng.h)
-        find_library(LODEPNG_LIBRARY NAMES lodepng)
+        find_path(LODEPNG_INCLUDE_DIR NAMES lodepng.h
+            HINTS "${CMAKE_EXTERNALS_DIR}include")
+        find_library(LODEPNG_LIBRARY NAMES lodepng
+            HINTS "${CMAKE_EXTERNALS_DIR}lib" "${CMAKE_EXTERNALS_DIR}lib64")
         if(NOT LODEPNG_INCLUDE_DIR OR NOT LODEPNG_LIBRARY)
             message(FATAL_ERROR "No-network mode requires lodepng sources via PIXELPIPES_LODEPNG_SOURCE_DIR or an installed lodepng library/header")
         endif()

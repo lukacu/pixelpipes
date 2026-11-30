@@ -2,6 +2,7 @@
 
 import os
 import re
+import shutil
 import subprocess
 import sys
 
@@ -56,6 +57,18 @@ class CMakeBuildCommand(Command):
         self.mkpath(build_dir)
         self.mkpath(install_prefix)
 
+        # A reused setuptools build directory can contain dependency files
+        # left by an earlier source/dependency build. They are not installed
+        # by the offline wheel configure, but setuptools would still package
+        # them if they remain at the staging root.
+        fetch_dependencies = os.environ.get(
+            "PIXELPIPES_FETCH_DEPENDENCIES", "ON"
+        ).upper()
+        if not self.inplace and fetch_dependencies in {"0", "OFF", "FALSE", "NO"}:
+            for stale_directory in ("include", "lib"):
+                shutil.rmtree(os.path.join(install_prefix, stale_directory),
+                              ignore_errors=True)
+
         debug_build = "PIXELPIPES_DEBUG" in os.environ
         cmake_args = [
             "-DCMAKE_BUILD_TYPE={}".format("Debug" if debug_build else "Release"),
@@ -72,22 +85,35 @@ class CMakeBuildCommand(Command):
         if "PIXELPIPES_LODEPNG_SOURCE_DIR" in os.environ:
             cmake_args.append(
                 "-DPIXELPIPES_LODEPNG_SOURCE_DIR={}".format(
-                    os.environ["PIXELPIPES_LODEPNG_SOURCE_DIR"]
+                    os.path.abspath(os.environ["PIXELPIPES_LODEPNG_SOURCE_DIR"])
+                )
+            )
+        if "PIXELPIPES_HASHLIB_SOURCE_DIR" in os.environ:
+            cmake_args.append(
+                "-DPIXELPIPES_HASHLIB_SOURCE_DIR={}".format(
+                    os.path.abspath(os.environ["PIXELPIPES_HASHLIB_SOURCE_DIR"])
                 )
             )
         if "PIXELPIPES_DEPENDENCY_ROOT" in os.environ:
             dependency_root = os.path.abspath(os.environ["PIXELPIPES_DEPENDENCY_ROOT"])
             installed_root = os.path.join(dependency_root, "installed")
+            opencv_root = os.path.join(installed_root, "opencv")
+            opencv_config_dirs = [
+                os.path.join(opencv_root, "lib", "cmake", "opencv4"),
+                os.path.join(opencv_root, "lib64", "cmake", "opencv4"),
+            ]
+            opencv_dir = next(
+                (path for path in opencv_config_dirs if os.path.isdir(path)),
+                opencv_config_dirs[0],
+            )
             cmake_args.extend([
                 "-DPIXELPIPES_DEPENDENCY_ROOT={}".format(dependency_root),
                 "-DCMAKE_PREFIX_PATH={};{};{}".format(
-                    os.path.join(installed_root, "opencv"),
+                    opencv_root,
                     os.path.join(installed_root, "xtensor"),
                     installed_root,
                 ),
-                "-DOpenCV_DIR={}".format(
-                    os.path.join(installed_root, "opencv", "lib", "cmake", "opencv4")
-                ),
+                "-DOpenCV_DIR={}".format(opencv_dir),
                 "-DPIXELPIPES_ZLIBNG_ROOT={}".format(
                     os.path.join(installed_root, "zlib")
                 ),

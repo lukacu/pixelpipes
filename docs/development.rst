@@ -63,9 +63,11 @@ available through ``PIXELPIPES_ZLIBNG_ROOT`` or ``ZLIBNG_INCLUDE_DIR`` and
 xtl, and xsimd headers through ``CMAKE_PREFIX_PATH`` or their respective
 ``*_INCLUDE_DIR`` cache variables. lodepng can be supplied as an installed
 header/library or as a source checkout via ``PIXELPIPES_LODEPNG_SOURCE_DIR``.
-libjpeg-turbo must still be supplied as a source checkout via
-``PIXELPIPES_TURBOJPEG_SOURCE_DIR`` because it is always built and linked
-statically into ``pixelpipes_opencv``.
+The hash-library can be supplied as an installed ``hashlib`` archive and
+headers or as a source checkout via ``PIXELPIPES_HASHLIB_SOURCE_DIR``.
+libjpeg-turbo can likewise be supplied as an installed static library and
+headers, or as a source checkout via ``PIXELPIPES_TURBOJPEG_SOURCE_DIR``. It
+is linked statically into ``pixelpipes_opencv`` in either case.
 
 For example, for a CMake build:
 
@@ -87,12 +89,14 @@ updates should change those revisions centrally and be reviewed alongside the
 upstream release/version, compatibility, and license changes.
 
 GitHub Actions builds and tests on pull requests and branch pushes with Python
-3.9 through 3.12. Release and manually dispatched builds produce CPython
-3.9--3.12 wheels for x86_64 ``manylinux2014`` and a source distribution. The
+3.9 through 3.13. Release and manually dispatched builds produce CPython
+3.9--3.13 wheels for x86_64 ``manylinux2014`` and a source distribution. The
 workflow smoke-tests each repaired wheel by installing it in its matching
 manylinux Python environment, importing the native extension, and running a
 small pipeline. This is the current binary-wheel platform scope; other
 operating systems and architectures are not yet covered by release wheels.
+Python 3.14, 3.15, and free-threaded ABIs require a newer manylinux platform
+with compatible NumPy wheels and are not included in this target yet.
 
 The manylinux release workflow prepares the pinned native dependencies once,
 then shares the installed prefix with each Python-ABI wheel job. The dependency

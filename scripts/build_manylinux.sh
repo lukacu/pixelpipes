@@ -72,8 +72,14 @@ if [[ -n "${PYDIST_FILTER}" ]]; then
 
     SMOKE_ROOT=$(mktemp -d)
     trap 'rm -rf "${SMOKE_ROOT}"' EXIT
+    # The manylinux2014 image has binary NumPy wheels through 2.2.x only.
+    # Install the smoke-test dependencies explicitly so pip does not select a
+    # newer source release and try to compile it with the image's GCC 10.2.
     "${PYTHON_BIN}" -m pip install --disable-pip-version-check --no-cache-dir \
-        --target "${SMOKE_ROOT}" "${wheel}"
+        --only-binary=:all: --target "${SMOKE_ROOT}" \
+        'numpy>=2,<2.3' 'bidict>=0.21' 'attributee>=0.1.11'
+    "${PYTHON_BIN}" -m pip install --disable-pip-version-check --no-cache-dir \
+        --no-deps --target "${SMOKE_ROOT}" "${wheel}"
     (
         cd "${SMOKE_ROOT}"
         PYTHONPATH="${SMOKE_ROOT}" "${PYTHON_BIN}" - <<'PY'

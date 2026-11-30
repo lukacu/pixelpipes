@@ -9,11 +9,22 @@ if(PIXELPIPES_FETCH_DEPENDENCIES)
 else()
     set(PIXELPIPES_HASHLIB_SOURCE_DIR "" CACHE PATH
         "Directory containing provisioned hash-library sources")
-    if(NOT PIXELPIPES_HASHLIB_SOURCE_DIR OR
-       NOT EXISTS "${PIXELPIPES_HASHLIB_SOURCE_DIR}/sha256.cpp")
+    find_path(PIXELPIPES_HASHLIB_INCLUDE_DIR NAMES hash.h
+        HINTS "${CMAKE_EXTERNALS_DIR}include")
+    find_library(PIXELPIPES_HASHLIB_LIBRARY NAMES hashlib
+        HINTS "${CMAKE_EXTERNALS_DIR}lib" "${CMAKE_EXTERNALS_DIR}lib64")
+
+    if(PIXELPIPES_HASHLIB_INCLUDE_DIR AND PIXELPIPES_HASHLIB_LIBRARY)
+        add_library(hashlib STATIC IMPORTED)
+        set_target_properties(hashlib PROPERTIES
+            IMPORTED_LOCATION "${PIXELPIPES_HASHLIB_LIBRARY}"
+            INTERFACE_INCLUDE_DIRECTORIES "${PIXELPIPES_HASHLIB_INCLUDE_DIR}")
+        return()
+    elseif(NOT PIXELPIPES_HASHLIB_SOURCE_DIR OR
+           NOT EXISTS "${PIXELPIPES_HASHLIB_SOURCE_DIR}/sha256.cpp")
         message(FATAL_ERROR
-            "No-network mode requires hash-library sources via "
-            "PIXELPIPES_HASHLIB_SOURCE_DIR")
+            "No-network mode requires an installed hash-library archive and "
+            "headers, or sources via PIXELPIPES_HASHLIB_SOURCE_DIR.")
     endif()
 endif()
 

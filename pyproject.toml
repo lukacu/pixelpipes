@@ -4,6 +4,8 @@ requires = [
     "wheel",
     "cmake>=3.15,<4",
     "pybind11>=2.12",
-    "numpy>=2",
+    # NumPy 2.3+ may fall back to a source build on manylinux2014, whose
+    # GCC 10.2 toolchain is below NumPy's compiler requirement.
+    "numpy>=2,<2.3",
 ]
 build-backend = "setuptools.build_meta"

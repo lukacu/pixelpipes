@@ -32,9 +32,17 @@ if(PIXELPIPES_FETCH_DEPENDENCIES)
     SET(XTENSOR_TARGET xtl xsimd xtensor)
     SET(XTENSOR_INCLUDE_DIRS "${CMAKE_EXTERNALS_DIR}xtensor/include/")
 else()
-    find_path(XTENSOR_INCLUDE_DIR NAMES xtensor/xarray.hpp)
-    find_path(XTL_INCLUDE_DIR NAMES xtl/xsequence.hpp)
-    find_path(XSIMD_INCLUDE_DIR NAMES xsimd/xsimd.hpp)
+    # The dependency-preparation stage installs all three header-only
+    # projects below the shared prefix. Keep the lookup anchored there so an
+    # unrelated system installation cannot be selected by the wheel build.
+    set(_PIXELPIPES_XTENSOR_INCLUDE_DIR
+        "${CMAKE_EXTERNALS_DIR}xtensor/include")
+    find_path(XTENSOR_INCLUDE_DIR NAMES xtensor/xarray.hpp
+        HINTS "${_PIXELPIPES_XTENSOR_INCLUDE_DIR}")
+    find_path(XTL_INCLUDE_DIR NAMES xtl/xsequence.hpp
+        HINTS "${_PIXELPIPES_XTENSOR_INCLUDE_DIR}")
+    find_path(XSIMD_INCLUDE_DIR NAMES xsimd/xsimd.hpp
+        HINTS "${_PIXELPIPES_XTENSOR_INCLUDE_DIR}")
     if(NOT XTENSOR_INCLUDE_DIR OR NOT XTL_INCLUDE_DIR OR NOT XSIMD_INCLUDE_DIR)
         message(FATAL_ERROR "No-network mode requires installed xtensor, xtl and xsimd headers (set CMAKE_PREFIX_PATH or the *_INCLUDE_DIR cache variables)")
     endif()

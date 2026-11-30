@@ -142,7 +142,10 @@ SET(BINARY_TARGETS pixelpipes pixelpipes_opencv)
 
 IF(BUILD_PYTHON)
 
-  find_package(Python3 REQUIRED COMPONENTS Interpreter Development NumPy)
+  # PixelPipes builds an extension module; it does not embed Python. The
+  # full Development component requires libpython, which is not provided as
+  # a shared development library by manylinux Python installations.
+  find_package(Python3 REQUIRED COMPONENTS Interpreter Development.Module NumPy)
   execute_process(
       COMMAND ${Python3_EXECUTABLE} -m pybind11 --cmakedir
       OUTPUT_VARIABLE pybind11_cmake_dir
