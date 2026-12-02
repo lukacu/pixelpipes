@@ -1,7 +1,6 @@
 """Setuptools metadata and CMake-backed native build integration."""
 
 import os
-import re
 import shutil
 import subprocess
 import sys
@@ -13,14 +12,10 @@ from setuptools.dist import Distribution
 
 ROOT = os.path.abspath(os.path.dirname(__file__))
 
-with open(os.path.join(ROOT, "pixelpipes", "__init__.py"), encoding="utf-8") as version_file:
-    version_match = re.search(
-        r"^__version__\s*=\s*['\"]([^'\"]+)['\"]",
-        version_file.read(),
-        re.MULTILINE,
-    )
-if version_match is None:
-    raise RuntimeError("Could not determine package version")
+with open(os.path.join(ROOT, "pixelpipes", "VERSION"), encoding="utf-8") as version_file:
+    package_version = version_file.read().strip()
+if not package_version:
+    raise RuntimeError("pixelpipes/VERSION is empty")
 
 with open(os.path.join(ROOT, "README.md"), encoding="utf-8") as readme_file:
     long_description = readme_file.read()
@@ -173,7 +168,7 @@ class BinaryDistribution(Distribution):
 
 setup(
     name="pixelpipes",
-    version=version_match.group(1),
+    version=package_version,
     author="Luka Cehovin Zajc",
     author_email="luka.cehovin@gmail.com",
     url="https://github.com/lukacu/pixelpipes",
@@ -184,6 +179,7 @@ setup(
     license_files=["LICENSE"],
     distclass=BinaryDistribution,
     packages=find_packages(include=["pixelpipes", "pixelpipes.*"]),
+    package_data={"pixelpipes": ["VERSION"]},
     include_package_data=True,
     install_requires=["numpy>=2", "bidict>=0.21", "attributee>=0.1.11"],
     extras_require={

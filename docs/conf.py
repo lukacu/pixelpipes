@@ -2,7 +2,6 @@
 #
 # PixelPipes documentation build configuration file
 
-import ast
 import os
 import sys
 from pathlib import Path
@@ -122,18 +121,8 @@ autoapi_options = ['members', 'undoc-members', 'show-inheritance', 'show-module-
 
 cpp_index_common_prefix = ['pixelpipes::']
 
-def source_version(path):
-    tree = ast.parse(path.read_text(encoding='utf-8'), filename=str(path))
-    for statement in tree.body:
-        if not isinstance(statement, ast.Assign):
-            continue
-        if any(isinstance(target, ast.Name) and target.id == '__version__'
-               for target in statement.targets):
-            return ast.literal_eval(statement.value)
-    raise RuntimeError(f'Unable to find __version__ in {path}')
-
-
-version = source_version(Path(__file__).parent.parent / 'pixelpipes' / '__init__.py')
+version = (Path(__file__).parent.parent / 'pixelpipes' / 'VERSION').read_text(
+    encoding='utf-8').strip()
 release = version
 
 

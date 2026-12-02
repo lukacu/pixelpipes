@@ -8,7 +8,8 @@ from collections import namedtuple
 from types import MappingProxyType
 from typing import Iterable, List, Mapping, Optional, Tuple
 
-__version__ = "0.1.1"
+with open(os.path.join(os.path.dirname(__file__), "VERSION"), encoding="utf-8") as version_file:
+    __version__ = version_file.read().strip()
 
 _logger = logging.getLogger(__name__)
 
