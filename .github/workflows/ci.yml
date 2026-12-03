@@ -259,6 +259,8 @@ jobs:
     needs: [manylinux-wheels, sdist]
     if: github.event_name == 'release' && github.event.action == 'published'
     runs-on: ubuntu-22.04
+    environment:
+      name: pypi
     permissions:
       contents: read
       id-token: write
