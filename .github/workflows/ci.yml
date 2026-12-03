@@ -96,7 +96,6 @@ jobs:
 
   manylinux-dependencies:
     name: Prepare manylinux2014 x86_64 dependencies
-    if: github.event_name == 'release' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-22.04
     env:
       MANYLINUX_IMAGE: quay.io/pypa/manylinux2014_x86_64
@@ -104,6 +103,11 @@ jobs:
       BUILD_WORKERS: 4
     steps:
       - uses: actions/checkout@v7
+
+      # On a cold cache Docker would otherwise create build_wheel as root,
+      # preventing the host runner from writing the dependency archive.
+      - name: Prepare writable dependency directory
+        run: mkdir -p "$DEPENDENCY_ROOT"
 
       - name: Pull manylinux image
         id: image
@@ -167,6 +171,7 @@ jobs:
         run: tar -C build_wheel/dependencies -czf build_wheel/native-dependencies.tar.gz installed
 
       - name: Share native dependencies with wheel jobs
+        if: github.event_name == 'release' || github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@v7
         with:
           name: pixelpipes-manylinux2014-x86_64-native-dependencies
